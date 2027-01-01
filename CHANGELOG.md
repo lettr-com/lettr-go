@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`Region` on the auth check response** - the data region of the team's account, `"eu"` or `"us"`. Empty when the API does not send it.
+
 ## [1.7.0] - 2026-11-05
 
 ### Added
