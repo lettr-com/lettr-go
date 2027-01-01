@@ -214,6 +214,8 @@ type AuthCheckResponse struct {
 
 // AuthCheckData contains the auth check details.
 type AuthCheckData struct {
-	TeamID    int    `json:"team_id"`
+	TeamID int `json:"team_id"`
+	// Region is the data region of the team's account, "eu" or "us".
+	Region    string `json:"region,omitempty"`
 	Timestamp string `json:"timestamp"`
 }

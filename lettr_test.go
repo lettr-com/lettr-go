@@ -89,10 +89,7 @@ func TestValidateAPIKey(t *testing.T) {
 			t.Errorf("unexpected Authorization header: %s", auth)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(AuthCheckResponse{
-			Message: "API key is valid.",
-			Data:    AuthCheckData{TeamID: 123, Timestamp: "2024-01-15T10:30:00.000Z"},
-		})
+		w.Write([]byte(`{"message":"API key is valid.","data":{"team_id":123,"region":"eu","timestamp":"2024-01-15T10:30:00.000Z"}}`))
 	})
 	defer server.Close()
 
@@ -102,6 +99,31 @@ func TestValidateAPIKey(t *testing.T) {
 	}
 	if resp.Data.TeamID != 123 {
 		t.Errorf("expected team ID 123, got %d", resp.Data.TeamID)
+	}
+	if resp.Data.Region != "eu" {
+		t.Errorf("expected region eu, got %q", resp.Data.Region)
+	}
+	if resp.Data.Timestamp != "2024-01-15T10:30:00.000Z" {
+		t.Errorf("unexpected timestamp: %s", resp.Data.Timestamp)
+	}
+}
+
+func TestValidateAPIKeyWithoutRegion(t *testing.T) {
+	client, server := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"message":"API key is valid.","data":{"team_id":123,"timestamp":"2024-01-15T10:30:00.000Z"}}`))
+	})
+	defer server.Close()
+
+	resp, err := client.ValidateAPIKey(context.Background())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if resp.Data.TeamID != 123 {
+		t.Errorf("expected team ID 123, got %d", resp.Data.TeamID)
+	}
+	if resp.Data.Region != "" {
+		t.Errorf("expected empty region, got %q", resp.Data.Region)
 	}
 }
 
